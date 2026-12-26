@@ -1,0 +1,21 @@
+.godot/
+.export/
+*.tmp
+.DS_Store
+
+# Local environment and secrets
+.env
+.env.*
+*.keystore
+*.jks
+export_presets.cfg
+
+# Build outputs
+builds/
+exports/
+*.apk
+*.aab
+
+# Editor temporary files
+*.swp
+*.bak
