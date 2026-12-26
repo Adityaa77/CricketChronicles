@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="CharacterDefinition" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/visuals/character_definition.gd" id="1_definition"]
+[ext_resource type="Texture2D" path="res://assets/characters/rohan/full_friendly.png" id="2_friendly"]
+
+[resource]
+script = ExtResource("1_definition")
+character_id = &"rohan"
+display_name = "Rohan"
+default_art = ExtResource("2_friendly")
+expressions = { &"friendly": ExtResource("2_friendly"), &"encouraging": ExtResource("2_friendly"), &"firm": ExtResource("2_friendly") }
