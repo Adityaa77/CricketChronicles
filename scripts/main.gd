@@ -375,7 +375,11 @@ func _show_dialogue() -> void:
 	topbar.offset_bottom = 52
 	topbar.add_theme_constant_override("separation", 8)
 	dialogue_root.add_child(topbar)
-	topbar.add_child(_label(str(visual.get("scene_label", "EPISODE 01   /   AFTER SCHOOL")), 12, GOLD))
+	var scene_title := _label(str(visual.get("scene_label", "EPISODE 01   /   AFTER SCHOOL")), 12, GOLD)
+	scene_title.autowrap_mode = TextServer.AUTOWRAP_OFF
+	scene_title.custom_minimum_size = Vector2(270, 36)
+	scene_title.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	topbar.add_child(scene_title)
 	var top_spacer := Control.new()
 	top_spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	topbar.add_child(top_spacer)
@@ -524,6 +528,9 @@ func _set_background(path: String, fade: bool) -> void:
 
 func _show_choice_event(story: Dictionary) -> void:
 	_clear_screen()
+	# Let the protagonist and the decision card share a clean composition.
+	# Interlocutors are staged again by the next dialogue beat.
+	character_stage.apply_visuals({"hide": ["rohan", "classmate", "friend", "sister", "father", "kabir"]})
 	var overlay := Control.new()
 	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	screen.add_child(overlay)
@@ -535,12 +542,21 @@ func _show_choice_event(story: Dictionary) -> void:
 	topbar.offset_bottom = 52
 	topbar.add_theme_constant_override("separation", 8)
 	overlay.add_child(topbar)
-	topbar.add_child(_label("EPISODE 01   /   DECISION", 12, GOLD))
+	var decision_title := _label("EPISODE 01   /   DECISION", 12, GOLD)
+	decision_title.autowrap_mode = TextServer.AUTOWRAP_OFF
+	decision_title.custom_minimum_size = Vector2(270, 36)
+	decision_title.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	topbar.add_child(decision_title)
 	var spacer := Control.new()
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	topbar.add_child(spacer)
-	topbar.add_child(_small_button("HISTORY", _show_history))
-	topbar.add_child(_small_button("MENU", _show_menu))
+	for control in [
+		_small_button("HISTORY", _show_history),
+		_small_button("MENU", _show_menu)
+	]:
+		control.custom_minimum_size = Vector2(76, 36)
+		control.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		topbar.add_child(control)
 	var choice_row := HBoxContainer.new()
 	choice_row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	choice_row.offset_left = 34
@@ -609,6 +625,7 @@ func _resolve_episode_choice(choice_id: String, value: String) -> void:
 
 func _launch_batting_game(game_id: String) -> void:
 	_clear_screen()
+	character_stage.clear_all()
 	active_game_id = game_id
 	var game_scene: PackedScene = preload("res://scenes/batting_minigame.tscn")
 	var game := game_scene.instantiate() as BattingMinigame

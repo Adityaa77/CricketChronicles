@@ -67,7 +67,7 @@ func _make_deliveries() -> Array[Dictionary]:
 func _build_ui() -> void:
 	var veil := ColorRect.new()
 	veil.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	veil.color = Color(0.025, 0.055, 0.07, 0.34)
+	veil.color = Color(0.025, 0.055, 0.07, 0.22)
 	veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(veil)
 	batter_sprite = TextureRect.new()
@@ -75,9 +75,9 @@ func _build_ui() -> void:
 	batter_sprite.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	batter_sprite.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT
 	batter_sprite.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	batter_sprite.anchor_left = 0.47
-	batter_sprite.anchor_right = 0.70
-	batter_sprite.anchor_top = 0.28
+	batter_sprite.anchor_left = 0.45
+	batter_sprite.anchor_right = 0.60
+	batter_sprite.anchor_top = 0.43
 	batter_sprite.anchor_bottom = 0.92
 	batter_sprite.offset_left = 0.0
 	batter_sprite.offset_right = 0.0
@@ -94,26 +94,44 @@ func _build_ui() -> void:
 	safe.add_theme_constant_override("margin_bottom", 22)
 	add_child(safe)
 	var content := VBoxContainer.new()
+	content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	content.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	content.add_theme_constant_override("separation", 9)
 	safe.add_child(content)
 	var header := HBoxContainer.new()
+	header.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_theme_constant_override("separation", 12)
 	content.add_child(header)
 	var heading := _label("THE FIRST BALL" if game_id == "first" else "ANOTHER AFTER-SCHOOL GAME", 20, GOLD)
+	heading.autowrap_mode = TextServer.AUTOWRAP_OFF
+	heading.custom_minimum_size = Vector2(300, 28)
+	heading.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	header.add_child(heading)
 	var spacer := Control.new()
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(spacer)
 	score_label = _label("0/0", 18, IVORY, HORIZONTAL_ALIGNMENT_RIGHT)
+	score_label.autowrap_mode = TextServer.AUTOWRAP_OFF
+	score_label.custom_minimum_size = Vector2(270, 28)
+	score_label.size_flags_horizontal = Control.SIZE_SHRINK_END
 	header.add_child(score_label)
 	delivery_label = _label("", 15, IVORY)
+	delivery_label.autowrap_mode = TextServer.AUTOWRAP_OFF
+	delivery_label.custom_minimum_size = Vector2(0, 24)
+	delivery_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	content.add_child(delivery_label)
-	var field_panel := PanelContainer.new()
-	field_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	field_panel.add_theme_stylebox_override("panel", _field_style())
-	content.add_child(field_panel)
+	var field_stage := Control.new()
+	field_stage.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	field_stage.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	content.add_child(field_stage)
 	var field_caption := _label("NEIGHBOURHOOD PITCH   /   WATCH THE LINE AND LENGTH", 11, Color("#c4d1bf"), HORIZONTAL_ALIGNMENT_CENTER)
-	field_panel.add_child(field_caption)
+	field_caption.autowrap_mode = TextServer.AUTOWRAP_OFF
+	field_caption.custom_minimum_size = Vector2(0, 22)
+	field_caption.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	field_caption.offset_top = 10
+	field_caption.offset_bottom = 32
+	field_caption.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	field_stage.add_child(field_caption)
 	status_label = _label("", 17, IVORY, HORIZONTAL_ALIGNMENT_CENTER)
 	content.add_child(status_label)
 	timing_label = _label("Choose a shot before the ball is released.", 14, GOLD, HORIZONTAL_ALIGNMENT_CENTER)
@@ -212,10 +230,19 @@ func _draw() -> void:
 			var chase := clampf(phase_elapsed / 0.72, 0.0, 1.0)
 			var chase_direction := signf(_outcome_target(w, h, pending_outcome).x - fielder_x)
 			fielder_x += chase_direction * chase * (7.0 + float(index % 3) * 4.0)
-		draw_circle(Vector2(fielder_x, fielder_y), 6.0, Color(0.92, 0.88, 0.72, 0.82))
-		draw_line(Vector2(fielder_x, fielder_y + 6.0), Vector2(fielder_x, fielder_y + 13.0), Color(0.92, 0.88, 0.72, 0.64), 2.0, true)
+		var fielder := Vector2(fielder_x, fielder_y)
+		var kit_color := Color("#e6c94b") if index % 2 == 0 else Color("#deede3")
+		draw_circle(fielder + Vector2(0.0, -5.0), 4.0, Color("#d7a57b"))
+		draw_line(fielder, fielder + Vector2(0.0, 9.0), kit_color, 4.0, true)
+		draw_line(fielder + Vector2(0.0, 3.0), fielder + Vector2(-6.0, 8.0), kit_color.darkened(0.08), 2.0, true)
+		draw_line(fielder + Vector2(0.0, 3.0), fielder + Vector2(6.0, 8.0), kit_color.darkened(0.08), 2.0, true)
+		draw_line(fielder + Vector2(0.0, 8.0), fielder + Vector2(-4.0, 17.0), Color("#233243"), 2.0, true)
+		draw_line(fielder + Vector2(0.0, 8.0), fielder + Vector2(4.0, 17.0), Color("#233243"), 2.0, true)
 	if phase == "flight":
 		var ball_position := Vector2(lerpf(w * 0.50, w * 0.56, flight_progress), lerpf(h * 0.37, h * 0.54, flight_progress) - sin(flight_progress * PI) * h * 0.035)
+		var trail_progress := maxf(0.0, flight_progress - 0.10)
+		var trail_position := Vector2(lerpf(w * 0.50, w * 0.56, trail_progress), lerpf(h * 0.37, h * 0.54, trail_progress) - sin(trail_progress * PI) * h * 0.035)
+		draw_line(trail_position, ball_position, Color(1.0, 0.83, 0.64, 0.72), 3.0, true)
 		var ball_radius := lerpf(3.5, 7.0, flight_progress)
 		draw_circle(ball_position, ball_radius, Color("#d4473d"))
 		draw_arc(ball_position, ball_radius, -0.65, 0.65, 12, Color(1, 0.88, 0.76), 1.4, true)
@@ -225,6 +252,7 @@ func _draw() -> void:
 		var start := Vector2(w * 0.56, h * 0.54)
 		var ball_position := start.lerp(target, progress)
 		ball_position.y -= sin(progress * PI) * (24.0 + float(pending_outcome.get("runs", 0)) * 7.0)
+		draw_line(start, ball_position, Color(1.0, 0.83, 0.38, 0.55), 4.0, true)
 		draw_circle(ball_position, 7.0, Color("#d4473d"))
 		draw_arc(ball_position, 7.0, -0.65, 0.65, 12, Color(1, 0.88, 0.76), 1.4, true)
 
@@ -412,18 +440,6 @@ func _button(text: String, callback: Callable) -> Button:
 	button.add_theme_stylebox_override("disabled", _button_style(false))
 	button.pressed.connect(callback)
 	return button
-
-func _field_style() -> StyleBoxFlat:
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.12, 0.22, 0.17, 0.30)
-	style.border_color = Color(GOLD.r, GOLD.g, GOLD.b, 0.65)
-	style.set_border_width_all(1)
-	style.set_corner_radius_all(9)
-	style.content_margin_left = 12
-	style.content_margin_right = 12
-	style.content_margin_top = 8
-	style.content_margin_bottom = 8
-	return style
 
 func _button_style(hover: bool) -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
